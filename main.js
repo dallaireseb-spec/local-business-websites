@@ -287,7 +287,7 @@
     else stopMain(); // another reel started: one video at a time
   };
   addEventListener("blur", () => setTimeout(checkFocus));
-  setInterval(() => { if (!document.hasFocus()) checkFocus(); }, 400);
+  setInterval(checkFocus, 300); // hasFocus() stays true while any reel has focus, so always check
 
   // reload the main reel to stop its sound (used when another video opens)
   const stopMain = () => { if (!mainPlaying) return; const i = current; current = -1; select(i); };
