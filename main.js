@@ -277,7 +277,9 @@
   addEventListener("blur", () => {
     setTimeout(() => {
       const f = document.activeElement;
-      if (f && f.tagName === "IFRAME" && screen.contains(f)) { mainPlaying = true; updateFloat(); }
+      if (!f || f.tagName !== "IFRAME") return;
+      if (screen.contains(f)) { mainPlaying = true; updateFloat(); }
+      else stopMain(); // another reel started: one video at a time
     });
   });
 
@@ -290,69 +292,9 @@
     setFloating(false);
   });
 
-  /* ---------- work list ---------- */
-
-  /* cards, newest first (same-year projects keep their order) */
-  const grid = document.getElementById("grid");
-  const gridMore = document.getElementById("gridMore");
-  const drawer = document.getElementById("drawer");
-  const more = document.getElementById("more");
-  const SHOW = 4;
-  const newest = [...WORK].sort((a, b) => b.year - a.year);
-  newest.forEach((w, n) => {
-    // a div, not a button: it holds the preview iframe, which a button can't
-    const c = document.createElement("div");
-    c.className = "card fade";
-    c.setAttribute("role", "button");
-    c.tabIndex = 0;
-    c.setAttribute("aria-label", `Play ${w.title}, ${w.client}`);
-    const first = n < SHOW;
-    if (!first) c.classList.remove("fade"); // the drawer animates these instead
-    c.style.setProperty("--c", TRADES[w.trade]);
-    c.innerHTML = `
-      <div class="card-thumb" aria-hidden="true">${first ? embed(w.code) : ""}</div>
-      <span class="tag">${w.trade} · ${w.year}</span>
-      <span class="card-title">${w.title}</span>
-      <span class="card-client">${w.client}</span>`;
-    c.dataset.code = w.code;
-    c.addEventListener("click", () => openViewer(w));
-    c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openViewer(w); } });
-    (first ? grid : gridMore).appendChild(c);
-  });
-
-  // scale the reel to cover the card. The video sits at x51 y54, 239x425, inside the embed;
-  // we use 3px inside that (x54 y57, 233x419) so Instagram's white frame never peeks in.
-  const work = document.getElementById("work");
-  const VX = 54, VY = 57, VW = 233, VH = 419;
-  const sizeThumbs = () => {
-    const card = grid.querySelector(".card");
-    if (!card) return;
-    const W = card.clientWidth, H = card.clientHeight;
-    const s = Math.max(W / VW, H / VH);
-    work.style.setProperty("--ts", s);
-    work.style.setProperty("--tx", -VX * s - (VW * s - W) / 2 + "px");
-    work.style.setProperty("--ty", -VY * s - (VH * s - H) / 2 + "px");
-  };
-  new ResizeObserver(sizeThumbs).observe(grid);
-
-  // "See all" drops the rest down; the hidden reels only load the first time it opens
-  const moreText = document.getElementById("moreText");
-  const rest = newest.length - SHOW;
-  if (rest <= 0) { more.remove(); drawer.remove(); }
-  moreText.textContent = `See ${rest} more projects`;
-  drawer.inert = true;
-  more.addEventListener("click", () => {
-    const open = !drawer.classList.contains("open");
-    if (open) {
-      gridMore.querySelectorAll(".card-thumb:empty").forEach(t => { t.innerHTML = embed(t.parentElement.dataset.code); t.firstChild.tabIndex = -1; });
-    }
-    drawer.classList.toggle("open", open);
-    drawer.inert = !open;
-    more.setAttribute("aria-expanded", open);
-    moreText.textContent = open ? "Show less" : `See ${rest} more projects`;
-    if (!open) work.scrollIntoView({ behavior: "smooth" });
-  });
-  grid.querySelectorAll("iframe").forEach(f => (f.tabIndex = -1));
+  /* ---------- selected work: three case studies, each with its reel ---------- */
+  document.querySelectorAll(".case").forEach(c => c.style.setProperty("--c", TRADES[c.dataset.trade]));
+  document.querySelectorAll(".case-player").forEach(p => { p.innerHTML = embed(p.dataset.code); });
 
   /* email links: open the mail app if there is one, and always copy the address,
      since many people (Gmail in a browser) have no mail app and the click does nothing */
@@ -375,25 +317,6 @@
         .catch(() => show(`Email Jack at <b>${addr}</b>`));
     });
   });
-
-  /* pop-up player */
-  const viewer = document.getElementById("viewer");
-  const vPlayer = document.getElementById("viewerPlayer");
-  function openViewer(w) {
-    stopMain(); // one video at a time
-    viewer.style.setProperty("--c", TRADES[w.trade]);
-    document.getElementById("viewerTag").textContent = `${w.trade} · ${w.year}`;
-    document.getElementById("viewerTitle").textContent = w.title;
-    document.getElementById("viewerClient").textContent = w.client;
-    document.getElementById("viewerDesc").textContent = w.desc;
-    document.getElementById("viewerCredit").textContent = w.credit;
-    document.getElementById("viewerIg").href = `https://www.instagram.com/reel/${w.code}/`;
-    vPlayer.innerHTML = embed(w.code);
-    viewer.showModal();
-  }
-  document.getElementById("viewerClose").addEventListener("click", () => viewer.close());
-  viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); }); // click outside
-  viewer.addEventListener("close", () => { vPlayer.innerHTML = ""; }); // stop the reel
 
   document.fonts.ready.then(layout);
 
