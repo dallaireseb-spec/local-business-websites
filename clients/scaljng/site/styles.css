@@ -478,3 +478,11 @@ mark { background: none; color: var(--yellow); }
   .screen, .row-player { --w: 270px; --s: calc(270 / 233); }
   .monitor { width: 272px; }
 }
+
+/* faint corner mark on each video */
+.mark {
+  position: absolute; top: 9px; left: 10px; z-index: 3; pointer-events: none;
+  font-family: var(--mono); font-size: 9px; letter-spacing: .04em;
+  color: rgba(255, 255, 255, .32); text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+.monitor.floating .mark { font-size: 7px; top: 6px; left: 7px; }

@@ -33,7 +33,9 @@
       desc: "Fast, eye-catching, built to stop the scroll. The other half of the funnel is the slower stuff that builds trust.", credit: "Shoot · Edit" },
   ];
 
-  const embed = code =>
+  // a faint corner mark over every player (sits on top, lets clicks through to the video)
+  const MARK = `<span class="mark" aria-hidden="true">© Jack Sonkodi</span>`;
+  const embed = code => MARK +
     `<iframe src="https://www.instagram.com/reel/${code}/embed" loading="lazy" scrolling="no" allowtransparency="true" allow="autoplay; encrypted-media; picture-in-picture" title="Reel on Instagram"></iframe>`;
 
   /* ---------- timecode helpers (24 fps, like his timeline) ---------- */
