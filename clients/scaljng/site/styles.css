@@ -197,7 +197,6 @@ mark { background: none; color: var(--yellow); }
   border-radius: 8px;
   padding: 0 0 10px;
   overflow-x: auto;
-  scrollbar-width: thin;
 }
 .timeline { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; scrollbar-width: none; }
 .timeline::-webkit-scrollbar { display: none; }

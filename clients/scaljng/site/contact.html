@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact · Jack Sonkodi · Film &amp; edit for the trades · Ottawa</title>
   <meta name="description" content="Book a shoot with Jack Sonkodi: video shooting and editing for construction and trades crews around Ottawa.">
+  <!-- link previews (texts, Instagram, Facebook). If the site moves to its own domain, update these URLs. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jack Sonkodi">
+  <meta property="og:title" content="Book a shoot · Jack Sonkodi">
+  <meta property="og:description" content="Tell Jack about the job and book a shoot. Video for trades and construction crews around Ottawa.">
+  <meta property="og:url" content="https://claude-pro-project.netlify.app/contact">
+  <meta property="og:image" content="https://claude-pro-project.netlify.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#111114">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -28,7 +40,11 @@
       <h1 class="contact-title">Contact me</h1>
       <p class="contact-text">Tell me about the job, the crew and when you're on site. I'll get back to you within a day or two with how I'd shoot it and what the edit would look like. Ottawa and the surrounding area, in English or French.</p>
 
-      <form class="form" id="form" novalidate>
+      <!-- Netlify Forms: Netlify finds this form when the site is uploaded and emails each message.
+           Set where it goes in Netlify: Site configuration → Forms → Form notifications → Email. -->
+      <form class="form" id="form" name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+        <input type="hidden" name="form-name" value="booking">
+        <p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <div class="form-row">
           <label class="field">
             <span>Your name</span>
