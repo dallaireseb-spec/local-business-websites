@@ -296,28 +296,6 @@
   document.querySelectorAll(".case").forEach(c => c.style.setProperty("--c", TRADES[c.dataset.trade]));
   document.querySelectorAll(".case-player").forEach(p => { p.innerHTML = embed(p.dataset.code); });
 
-  /* email links: open the mail app if there is one, and always copy the address,
-     since many people (Gmail in a browser) have no mail app and the click does nothing */
-  const toast = document.createElement("div");
-  toast.className = "toast";
-  toast.setAttribute("role", "status");
-  document.body.appendChild(toast);
-  let toastTimer = 0;
-  document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
-    a.addEventListener("click", () => {
-      const addr = a.getAttribute("href").slice(7);
-      const show = msg => {
-        toast.innerHTML = msg;
-        toast.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
-      };
-      (navigator.clipboard?.writeText(addr) ?? Promise.reject())
-        .then(() => show(`Email copied: <b>${addr}</b>`))
-        .catch(() => show(`Email Jack at <b>${addr}</b>`));
-    });
-  });
-
   document.fonts.ready.then(layout);
 
   /* ---------- quiet fade-in ---------- */

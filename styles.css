@@ -362,7 +362,8 @@ mark { background: none; color: var(--yellow); }
   transition: opacity 0.3s, transform 0.3s var(--ease);
 }
 .toast b { color: var(--yellow); font-weight: 500; }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast:has(.toast-links) { border-radius: 14px; text-align: center; }
 .viewer { scrollbar-width: thin; scrollbar-color: var(--panel-2) transparent; }
 .viewer::backdrop { background: rgba(8, 8, 10, 0.82); backdrop-filter: blur(6px); }
 .viewer[open] { animation: pop 0.35s var(--ease); }
@@ -558,3 +559,6 @@ mark { background: none; color: var(--yellow); }
   .case:nth-child(even) .case-player { order: 0; }
   .case-player { justify-self: center; }
 }
+
+.toast-links { display: block; margin-top: 6px; font-size: 13px; color: var(--dim); }
+.toast-links a { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
