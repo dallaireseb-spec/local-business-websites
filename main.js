@@ -157,7 +157,6 @@
     playhead.classList.toggle("glide", animate === true);
     playhead.classList.toggle("snap", animate === "snap");
     playhead.style.left = HEAD + headSec * PPS + "px";
-    document.getElementById("monTc").textContent = tc(Math.floor(headSec));
     select(clipAt(headSec));
   }
 
@@ -181,6 +180,8 @@
     document.getElementById("nowTitle").textContent = w.title;
     document.getElementById("nowDesc").textContent = w.desc;
     document.getElementById("monTitle").textContent = w.trade;
+    // the reel's length (Instagram's player doesn't share the playing time, so no running clock)
+    document.getElementById("monTc").textContent = `${Math.floor(w.len / 60)}:${pad(w.len % 60)}`;
     WORK.forEach((o, j) => {
       o.clipEl.classList.toggle("on", j === i);
       o.stripEl.classList.toggle("on", j === i);
