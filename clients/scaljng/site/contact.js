@@ -57,6 +57,13 @@
     sent.hidden = false;
   });
 
+  // clear a box's red border as soon as it's filled in
+  form.addEventListener("input", e => {
+    const field = e.target.closest(".field");
+    if (field && e.target.value.trim()) field.classList.remove("bad");
+    if (!form.querySelector(".field.bad")) error.textContent = "";
+  });
+
   document.getElementById("copyMsg").addEventListener("click", e => {
     const b = e.currentTarget;
     (navigator.clipboard?.writeText(sentText.textContent) ?? Promise.reject())

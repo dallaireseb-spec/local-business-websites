@@ -134,6 +134,9 @@
       tick.textContent = tc(s).slice(3, 8);
       ruler.appendChild(tick);
     }
+    // only mention dragging when there are clips off-screen
+    document.getElementById("monHint").textContent = timeline.scrollWidth > timeline.clientWidth + 2
+      ? "Click a clip to play it · drag to see more ↓" : "Click a clip to play it ↓";
     setHead(headSec, false);
   }
 
@@ -273,15 +276,20 @@
   new IntersectionObserver(([e]) => { slotInView = e.isIntersecting; updateFloat(); },
     { threshold: 0.25 }).observe(slot);
 
-  // the reel lives in Instagram's frame; clicking into it moves focus there, which tells us it's playing
-  addEventListener("blur", () => {
-    setTimeout(() => {
-      const f = document.activeElement;
-      if (!f || f.tagName !== "IFRAME") return;
-      if (screen.contains(f)) { mainPlaying = true; updateFloat(); }
-      else stopMain(); // another reel started: one video at a time
-    });
-  });
+  /* The reels live in Instagram's frames; clicking into one moves focus to it, which tells us it's playing.
+     Focus can jump straight from one reel to another without the window noticing, so check
+     which frame has focus whenever the page itself doesn't. */
+  let lastFrame = null;
+  const checkFocus = () => {
+    const f = document.activeElement;
+    if (f === lastFrame) return;
+    lastFrame = f && f.tagName === "IFRAME" ? f : null;
+    if (!lastFrame) return;
+    if (screen.contains(lastFrame)) { mainPlaying = true; updateFloat(); }
+    else stopMain(); // another reel started: one video at a time
+  };
+  addEventListener("blur", () => setTimeout(checkFocus));
+  setInterval(() => { if (!document.hasFocus()) checkFocus(); }, 400);
 
   // reload the main reel to stop its sound (used when another video opens)
   const stopMain = () => { if (!mainPlaying) return; const i = current; current = -1; select(i); };
