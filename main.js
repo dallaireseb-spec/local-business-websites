@@ -34,7 +34,7 @@
   ];
 
   // a faint corner mark over every player (sits on top, lets clicks through to the video)
-  const MARK = `<span class="mark" aria-hidden="true">© Jack Sonkodi</span>`;
+  const MARK = `<span class="mark" aria-hidden="true">© @scaljng</span>`;
   const embed = code => MARK +
     `<iframe src="https://www.instagram.com/reel/${code}/embed" loading="lazy" scrolling="no" allowtransparency="true" allow="autoplay; encrypted-media; picture-in-picture" title="Reel on Instagram"></iframe>`;
 
