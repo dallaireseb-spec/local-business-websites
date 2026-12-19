@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact · Jack Sonkodi · Film &amp; edit for the trades · Ottawa</title>
+  <meta name="description" content="Book a shoot with Jack Sonkodi: video shooting and editing for construction and trades crews around Ottawa.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-contact">
+
+  <header class="bar">
+    <a href="index.html" class="bar-name">Jack Sonkodi</a>
+    <nav class="bar-nav">
+      <a href="index.html#work">Work</a>
+      <a href="index.html#approach">Approach</a>
+      <a href="contact.html" class="bar-cta" aria-current="page">Book a shoot</a>
+    </nav>
+  </header>
+
+  <main class="contact contact-page">
+    <div class="contact-intro">
+      <a class="back" href="index.html">← Back to the site</a>
+      <p class="contact-kicker">Book a shoot</p>
+      <h1 class="contact-title">Contact me</h1>
+      <p class="contact-text">Tell me about the job, the crew and when you're on site. I'll get back to you within a day or two with how I'd shoot it and what the edit would look like. Ottawa and the surrounding area, in English or French.</p>
+
+      <form class="form" id="form" novalidate>
+        <div class="form-row">
+          <label class="field">
+            <span>Your name</span>
+            <input name="name" type="text" autocomplete="name" required>
+          </label>
+          <label class="field">
+            <span>Email or phone</span>
+            <input name="reply" type="text" autocomplete="email" required>
+          </label>
+        </div>
+        <label class="field">
+          <span>Subject</span>
+          <input name="subject" type="text" placeholder="e.g. Roof replacement in Kanata, shooting in May" required>
+        </label>
+        <label class="field">
+          <span>The message</span>
+          <textarea name="message" rows="7" placeholder="What's the job, how long are you on site, and what do you want the video for?" required></textarea>
+        </label>
+        <p class="form-error" id="formError" role="alert"></p>
+        <button class="btn btn-primary" type="submit">Send message</button>
+      </form>
+
+      <div class="sent" id="done" hidden>
+        <h2>Message sent</h2>
+        <p>Thanks. Jack will get back to you within a day or two.</p>
+      </div>
+
+      <div class="sent" id="sent" hidden>
+        <h2>Almost there</h2>
+        <p>Your email app should have opened with the message ready to send. If it didn't, copy the message below and send it to <a href="mailto:jack@wrkflws.ca">jack@wrkflws.ca</a>.</p>
+        <pre id="sentText"></pre>
+        <div class="contact-actions">
+          <button class="btn btn-primary" id="copyMsg" type="button">Copy message</button>
+          <button class="btn btn-ghost" id="editMsg" type="button">Edit message</button>
+        </div>
+      </div>
+    </div>
+
+    <dl class="contact-card">
+      <div class="contact-item">
+        <dt>Email</dt>
+        <dd><a href="mailto:jack@wrkflws.ca">jack@wrkflws.ca</a></dd>
+      </div>
+      <div class="contact-item">
+        <dt>Phone</dt>
+        <dd><a href="tel:+16138180824">(613) 818-0824</a></dd>
+      </div>
+      <div class="contact-item">
+        <dt>Instagram</dt>
+        <dd><a href="https://www.instagram.com/scaljng/" target="_blank" rel="noopener">@scaljng</a></dd>
+      </div>
+      <div class="contact-item">
+        <dt>Based in</dt>
+        <dd>Ottawa, ON</dd>
+      </div>
+    </dl>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-brand">
+      <strong>Jack Sonkodi</strong>
+      <span>Film &amp; edit for the trades · Ottawa</span>
+    </div>
+    <div class="foot-meta">
+      <span>© <span id="year"></span> Jack Sonkodi</span>
+      <a href="index.html" class="foot-top">Back to the site ↑</a>
+    </div>
+  </footer>
+
+  <script src="contact.js"></script>
+</body>
+</html>
