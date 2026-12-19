@@ -39,13 +39,17 @@
         </div>
       </div>
 
-      <div class="monitor">
-        <div class="monitor-top">
-          <span class="dot"></span><span id="monTitle">Program</span>
-          <span class="monitor-tc" id="monTc">00:00:00:00</span>
+      <!-- the slot keeps the monitor's space while the monitor floats in the corner -->
+      <div class="monitor-slot" id="monitorSlot">
+        <div class="monitor" id="monitor">
+          <div class="monitor-top">
+            <span class="dot"></span><span id="monTitle">Program</span>
+            <span class="monitor-tc" id="monTc">00:00:00:00</span>
+            <button class="float-close" id="floatClose" type="button" aria-label="Stop following and put the video back">×</button>
+          </div>
+          <div class="screen" id="screen"></div>
+          <div class="monitor-hint">Click a clip to play it · drag to see more ↓</div>
         </div>
-        <div class="screen" id="screen"></div>
-        <div class="monitor-hint">Click a clip to play it · drag to see more ↓</div>
       </div>
     </div>
 
