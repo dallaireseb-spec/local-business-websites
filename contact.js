@@ -1,11 +1,10 @@
 (() => {
   /* SENDING
-     With FORM_ENDPOINT empty, the form hands the message to the visitor's email app,
-     already filled in, and shows it ready to copy as a fallback.
-     When the site is hosted: make a free form at https://formspree.io with Jack's
-     email, paste its link below (looks like "https://formspree.io/f/abcdwxyz"),
-     and the form sends straight to his inbox from the page. */
-  const FORM_ENDPOINT = "";
+     On the live site (Netlify) the message is sent through Netlify Forms, which emails it to
+     whoever is set under Site configuration → Forms → Form notifications.
+     On a local preview, or if sending fails, the form hands the message to the visitor's
+     email app, already filled in, and shows it ready to copy as a fallback. */
+  const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
   const TO = "jack@wrkflws.ca";
   const form = document.getElementById("form");
   const error = document.getElementById("formError");
@@ -32,14 +31,14 @@
     const body = `${d.message.trim()}\n\n${d.name.trim()}\n${d.reply.trim()}`;
     sentText.textContent = `To: ${TO}\nSubject: ${subject}\n\n${body}`;
 
-    if (FORM_ENDPOINT) {
+    if (!LOCAL) {
       button.disabled = true;
       button.textContent = "Sending…";
       try {
-        const res = await fetch(FORM_ENDPOINT, {
+        const res = await fetch("/", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ name: d.name, reply: d.reply, _subject: subject, message: d.message }),
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams(new FormData(form)).toString(),
         });
         if (!res.ok) throw new Error(res.status);
         form.hidden = true;

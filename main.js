@@ -186,16 +186,14 @@
       o.stripEl.classList.toggle("on", j === i);
       o.waveEl.classList.toggle("on", j === i);
     });
-    // load the reel once the playhead settles, not on every clip it passes while scrubbing
     clearTimeout(loadTimer);
     screen.innerHTML = `<div class="loading">Loading reel…</div>`;
-    loadTimer = setTimeout(() => { if (current === i) screen.innerHTML += embed(w.code); }, scrubbing ? 400 : 0);
+    loadTimer = setTimeout(() => { if (current === i) screen.innerHTML += embed(w.code); }, 0);
   }
 
   /* Drag anywhere on the timeline: slide it left and right to see later videos.
      Click without dragging: the playhead jumps to the start of the video under the pointer
      (the reels can't start mid-way, so it never stops in the middle of a clip). */
-  const scrubbing = false;
   const secFromPointer = e => {
     const sec = (e.clientX - timeline.getBoundingClientRect().left + timeline.scrollLeft - HEAD) / PPS;
     return WORK[clipAt(Math.max(0, sec))].in + 0.01;
