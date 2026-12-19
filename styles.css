@@ -403,14 +403,11 @@ mark { background: none; color: var(--yellow); }
 .sent .btn { border: 0; cursor: pointer; }
 .sent .btn-ghost { border: 1px solid var(--line); background: none; }
 
-/* footer: an end slate, closed off by the timeline's colour strip */
+/* footer: an end slate under a yellow bar */
 .foot { padding: 0 var(--gutter) 30px; color: var(--dim); }
 .foot-strip {
   height: 6px; border-radius: 3px; margin-bottom: 30px;
-  background: linear-gradient(90deg,
-    var(--yellow) 0 16%, var(--orange) 0 32%, var(--teal) 0 46%, var(--green) 0 60%,
-    var(--pink) 0 72%, var(--sky) 0 86%, var(--violet) 0 100%);
-  opacity: .85;
+  background: var(--yellow);
 }
 .foot-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px 40px; flex-wrap: wrap; }
 .foot-wrap {
