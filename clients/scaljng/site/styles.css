@@ -400,7 +400,7 @@ mark { background: none; color: var(--yellow); }
   font-family: var(--display); font-weight: 800; font-stretch: 66%; font-variation-settings: "wdth" 66;
   text-transform: uppercase; font-size: clamp(44px, 6vw, 100px); line-height: 0.9;
 }
-.approach h2 s { text-decoration-color: var(--orange); text-decoration-thickness: 0.09em; color: var(--dim); }
+.approach h2 em { font-style: normal; color: var(--yellow); }
 .approach-text { grid-column: 8 / 13; align-self: end; }
 .approach-text p { font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; }
 .approach-text p + p { margin-top: 1em; color: var(--dim); }
