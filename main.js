@@ -70,8 +70,12 @@
     lanes.titles.appendChild(t);
     w.titleEl = t;
 
-    const c = document.createElement("button");
+    // a div acting as a button: some browsers (Firefox, Safari) won't let a drag start on a real <button>
+    const c = document.createElement("div");
     c.className = "clip";
+    c.setAttribute("role", "button");
+    c.tabIndex = 0;
+    c.setAttribute("aria-label", `${w.title}, ${w.client}`);
     c.style.setProperty("--c", TRADES[w.trade]);
     c.innerHTML = `<b>${w.title}</b><small>${w.trade} · ${w.year}</small>`;
     c.dataset.i = i;
@@ -139,6 +143,8 @@
   let current = -1;
   let headSec = 0;
   let loadTimer = 0;
+  let mainPlaying = false;   // set once a visitor clicks into the reel (see "floating monitor")
+  let onReelChange = () => {};
 
   const clipAt = sec => {
     for (let i = WORK.length - 1; i >= 0; i--) if (sec >= WORK[i].in) return i;
@@ -167,6 +173,8 @@
   function select(i) {
     if (i === current) return;
     current = i;
+    mainPlaying = false; // a fresh reel isn't playing until it's clicked
+    onReelChange();
     const w = WORK[i];
     root.style.setProperty("--glow", TRADES[w.trade]);
     document.getElementById("nowClient").textContent = w.client;
@@ -196,6 +204,10 @@
   let press = null; // { x, left, moved }
   timeline.addEventListener("pointerdown", e => {
     if (e.button !== 0 || e.target.closest(".track-name")) return;
+    if (e.pointerType === "mouse") {
+      e.preventDefault(); // no native drag or text selection
+      timeline.focus({ preventScroll: true }); // keep arrow keys working
+    }
     press = { x: e.clientX, left: timeline.scrollLeft, moved: false };
     timeline.setPointerCapture(e.pointerId);
   });
@@ -215,10 +227,14 @@
   });
   timeline.addEventListener("pointercancel", () => { press = null; timeline.classList.remove("panning"); });
   // Enter/Space on a focused clip picks it too
-  timeline.addEventListener("click", e => {
+  timeline.addEventListener("keydown", e => {
     const clip = e.target.closest(".clip");
-    if (clip && e.detail === 0) { setHead(WORK[+clip.dataset.i].in + 0.01, true); follow(); }
+    if (!clip || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    setHead(WORK[+clip.dataset.i].in + 0.01, true); follow();
   });
+  // stop the browser's own drag-and-drop from hijacking a drag on the timeline
+  timeline.addEventListener("dragstart", e => e.preventDefault());
 
   // arrow keys step clip to clip, like an edit
   timeline.tabIndex = 0;
@@ -233,6 +249,47 @@
   addEventListener("resize", layout);
   layout();
   setHead(0.01, false);
+
+  /* ---------- floating monitor ----------
+     Once a reel is playing and you scroll past it, the monitor follows you in the corner.
+     The × puts it back and stops it following for the rest of the visit.
+     It is only restyled, never moved in the page, so the reel keeps playing. */
+  const monitor = document.getElementById("monitor");
+  const slot = document.getElementById("monitorSlot");
+  const bayMain = document.querySelector(".bay-main");
+  let slotInView = true;
+  let noFollow = sessionStorage.getItem("noFollow") === "1";
+
+  function setFloating(on) {
+    if (on === monitor.classList.contains("floating")) return;
+    // hold the monitor's space so the page doesn't jump
+    slot.style.minHeight = on ? monitor.offsetHeight + "px" : "";
+    slot.style.minWidth = on ? monitor.offsetWidth + "px" : "";
+    monitor.classList.toggle("floating", on);
+    bayMain.classList.toggle("lifted", on);
+  }
+  const updateFloat = () => setFloating(mainPlaying && !slotInView && !noFollow);
+  onReelChange = updateFloat;
+
+  new IntersectionObserver(([e]) => { slotInView = e.isIntersecting; updateFloat(); },
+    { threshold: 0.25 }).observe(slot);
+
+  // the reel lives in Instagram's frame; clicking into it moves focus there, which tells us it's playing
+  addEventListener("blur", () => {
+    setTimeout(() => {
+      const f = document.activeElement;
+      if (f && f.tagName === "IFRAME" && screen.contains(f)) { mainPlaying = true; updateFloat(); }
+    });
+  });
+
+  // reload the main reel to stop its sound (used when another video opens)
+  const stopMain = () => { if (!mainPlaying) return; const i = current; current = -1; select(i); };
+
+  document.getElementById("floatClose").addEventListener("click", () => {
+    noFollow = true;
+    sessionStorage.setItem("noFollow", "1");
+    setFloating(false);
+  });
 
   /* ---------- work list ---------- */
 
@@ -264,16 +321,18 @@
     (first ? grid : gridMore).appendChild(c);
   });
 
-  // scale the reel to cover the card: the video sits at x51 y54, 239x425, inside the embed
+  // scale the reel to cover the card. The video sits at x51 y54, 239x425, inside the embed;
+  // we use 3px inside that (x54 y57, 233x419) so Instagram's white frame never peeks in.
   const work = document.getElementById("work");
+  const VX = 54, VY = 57, VW = 233, VH = 419;
   const sizeThumbs = () => {
     const card = grid.querySelector(".card");
     if (!card) return;
     const W = card.clientWidth, H = card.clientHeight;
-    const s = Math.max(W / 239, H / 425);
+    const s = Math.max(W / VW, H / VH);
     work.style.setProperty("--ts", s);
-    work.style.setProperty("--tx", -51 * s - (239 * s - W) / 2 + "px");
-    work.style.setProperty("--ty", -54 * s - (425 * s - H) / 2 + "px");
+    work.style.setProperty("--tx", -VX * s - (VW * s - W) / 2 + "px");
+    work.style.setProperty("--ty", -VY * s - (VH * s - H) / 2 + "px");
   };
   new ResizeObserver(sizeThumbs).observe(grid);
 
@@ -322,6 +381,7 @@
   const viewer = document.getElementById("viewer");
   const vPlayer = document.getElementById("viewerPlayer");
   function openViewer(w) {
+    stopMain(); // one video at a time
     viewer.style.setProperty("--c", TRADES[w.trade]);
     document.getElementById("viewerTag").textContent = `${w.trade} · ${w.year}`;
     document.getElementById("viewerTitle").textContent = w.title;
