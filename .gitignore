@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Client notes stay on this computer (private client details)
+clients/*/notes.md
+!clients/_example/notes.md
