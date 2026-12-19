@@ -210,12 +210,14 @@
       e.preventDefault(); // no native drag or text selection
       timeline.focus({ preventScroll: true }); // keep arrow keys working
     }
-    press = { x: e.clientX, left: timeline.scrollLeft, moved: false };
-    timeline.setPointerCapture(e.pointerId);
+    press = { x: e.clientX, left: timeline.scrollLeft, moved: false, touch: e.pointerType !== "mouse" };
+    // on phones the browser does the sliding itself (smooth, with momentum); we only listen for taps
+    if (!press.touch) timeline.setPointerCapture(e.pointerId);
   });
   timeline.addEventListener("pointermove", e => {
     if (!press) return;
     const dx = e.clientX - press.x;
+    if (press.touch) { if (Math.abs(dx) >= 8) press.moved = true; return; }
     if (!press.moved && Math.abs(dx) < 5) return; // a small wobble is still a click
     if (!press.moved) { press.moved = true; timeline.classList.add("panning"); }
     timeline.scrollLeft = Math.round(press.left - dx);
