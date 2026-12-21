@@ -200,7 +200,7 @@
   }
   const placeHead = () => { playhead.style.left = ruler.offsetLeft + Math.round(WORK[current].in * PPS) + "px"; };
 
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = () => document.documentElement.classList.contains("no-fx");
   function select(i, scroll = true) {
     i = Math.min(WORK.length - 1, Math.max(0, i));
     if (i === current) return;
@@ -216,10 +216,10 @@
     WORK.forEach((o, j) => [o.clipEl, o.waveEl, o.reelEl].forEach(el => el.classList.toggle("on", j === i)));
     placeHead();
     if (scroll) gliding = Date.now() + 1500;
-    if (scroll) strip.scrollTo({ left: stripLeft(i), behavior: first || calm ? "instant" : "smooth" });
+    if (scroll) strip.scrollTo({ left: stripLeft(i), behavior: first || calm() ? "instant" : "smooth" });
     // keep the playhead on screen
     const x = playhead.offsetLeft, view = timeline.scrollLeft, tw = timeline.clientWidth;
-    if (x < view + 20 || x > view + tw - 80) timeline.scrollTo({ left: Math.max(0, x - tw / 2), behavior: calm ? "instant" : "smooth" });
+    if (x < view + 20 || x > view + tw - 80) timeline.scrollTo({ left: Math.max(0, x - tw / 2), behavior: calm() ? "instant" : "smooth" });
   }
 
   /* Drag anywhere on the timeline to slide it; click to pick the clip under the pointer.
@@ -290,7 +290,9 @@
   document.querySelectorAll(".case").forEach(c => c.style.setProperty("--c", TRADES[c.dataset.trade]));
   document.querySelectorAll(".case-player").forEach(p => { p.innerHTML = MARK; p.prepend(makeFrame(p.dataset.code, true)); });
 
-  addEventListener("resize", layout);
+  // width only: phones also "resize" each time their address bar hides, which would jolt the strip
+  let lastWidth = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; layout(); } });
   layout();
   select(0);
   document.fonts.ready.then(layout);
