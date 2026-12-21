@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-CA">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +16,12 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0e0e10">
+  <link rel="canonical" href="https://dallaireseb-spec.github.io/local-business-websites/contact.html">
+  <link rel="alternate" hreflang="en-CA" href="https://dallaireseb-spec.github.io/local-business-websites/contact.html">
+  <link rel="alternate" hreflang="fr-CA" href="https://dallaireseb-spec.github.io/local-business-websites/fr/contact.html">
+  <link rel="alternate" hreflang="x-default" href="https://dallaireseb-spec.github.io/local-business-websites/contact.html">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +35,7 @@
     <nav class="bar-nav">
       <a href="index.html#work">Work</a>
       <a href="index.html#approach">Approach</a>
+      <a href="fr/contact.html" class="lang" lang="fr" hreflang="fr-CA" aria-label="Version française">FR</a>
       <a href="contact.html" class="bar-cta" aria-current="page">Book a shoot</a>
     </nav>
   </header>
@@ -51,16 +58,31 @@
             <input name="reply" type="text" autocomplete="email" required>
           </label>
         </div>
+        <fieldset class="field pick">
+          <legend>What's the job?</legend>
+          <label><input type="radio" name="trade" value="Roofing" required><span>Roofing</span></label>
+          <label><input type="radio" name="trade" value="Framing" required><span>Framing</span></label>
+          <label><input type="radio" name="trade" value="Concrete" required><span>Concrete</span></label>
+          <label><input type="radio" name="trade" value="Landscaping" required><span>Landscaping</span></label>
+          <label><input type="radio" name="trade" value="Something else" required><span>Something else</span></label>
+        </fieldset>
+        <fieldset class="field pick">
+          <legend>What do you need?</legend>
+          <label><input type="radio" name="kind" value="Quick reel" required><span>Quick reel</span></label>
+          <label><input type="radio" name="kind" value="Ad" required><span>Ad</span></label>
+          <label><input type="radio" name="kind" value="Full project video" required><span>Full project video</span></label>
+          <label><input type="radio" name="kind" value="Not sure yet" required><span>Not sure yet</span></label>
+        </fieldset>
         <label class="field">
-          <span>Subject</span>
-          <input name="subject" type="text" placeholder="e.g. Roof replacement in Kanata, shooting in May" required>
+          <span>When are you on site? (optional)</span>
+          <input name="when" type="text" placeholder="e.g. two weeks in May, in Kanata">
         </label>
         <label class="field">
-          <span>The message</span>
-          <textarea name="message" rows="7" placeholder="What's the job, how long are you on site, and what do you want the video for?" required></textarea>
+          <span>Anything else? (optional)</span>
+          <textarea name="message" rows="5" placeholder="The crew, the site, what the video is for"></textarea>
         </label>
         <p class="form-error" id="formError" role="alert"></p>
-        <button class="btn btn-dark" type="submit">Send message</button>
+        <button class="btn btn-dark" type="submit">Write the email</button>
       </form>
 
       <div class="sent" id="sent" hidden>
@@ -103,11 +125,13 @@
         <div><dt>Languages</dt><dd>English · Français</dd></div>
         <div><dt>Year</dt><dd>© <span id="year"></span></dd></div>
       </dl>
+      <button class="snow-switch" id="snowSwitch" type="button" hidden>Turn snow off</button>
       <a href="index.html" class="foot-top">Back to the site ↑</a>
     </div>
   </footer>
 
   <script src="contact.js"></script>
   <script src="links.js"></script>
+  <script src="snow.js"></script>
 </body>
 </html>
