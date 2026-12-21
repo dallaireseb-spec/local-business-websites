@@ -1,20 +1,14 @@
 (() => {
-  /* SENDING
-     On the live site (Netlify) the message is sent through Netlify Forms, which emails it to
-     whoever is set under Site configuration → Forms → Form notifications.
-     On a local preview, or if sending fails, the form hands the message to the visitor's
-     email app, already filled in, and shows it ready to copy as a fallback. */
-  const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
+  /* SENDING: GitHub Pages can't receive forms, so the message is handed to the visitor's
+     email app, already filled in, and shown ready to copy in case no app opens. */
   const TO = "jack@wrkflws.ca";
   const form = document.getElementById("form");
   const error = document.getElementById("formError");
   const sent = document.getElementById("sent");
   const sentText = document.getElementById("sentText");
 
-  const button = form.querySelector("button[type=submit]");
-  const done = document.getElementById("done");
 
-  form.addEventListener("submit", async e => {
+  form.addEventListener("submit", e => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(form));
     const missing = [...form.querySelectorAll("[required]")].filter(f => !f.value.trim());
@@ -30,27 +24,6 @@
     const subject = d.subject.trim();
     const body = `${d.message.trim()}\n\n${d.name.trim()}\n${d.reply.trim()}`;
     sentText.textContent = `To: ${TO}\nSubject: ${subject}\n\n${body}`;
-
-    if (!LOCAL) {
-      button.disabled = true;
-      button.textContent = "Sending…";
-      try {
-        const res = await fetch("/", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: new URLSearchParams(new FormData(form)).toString(),
-        });
-        if (!res.ok) throw new Error(res.status);
-        form.hidden = true;
-        done.hidden = false;
-        return;
-      } catch {
-        // the service is down or blocked: fall through to the email app
-      } finally {
-        button.disabled = false;
-        button.textContent = "Send message";
-      }
-    }
 
     location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     form.hidden = true;

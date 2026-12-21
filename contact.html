@@ -10,12 +10,12 @@
   <meta property="og:site_name" content="Jack Sonkodi">
   <meta property="og:title" content="Book a shoot · Jack Sonkodi">
   <meta property="og:description" content="Tell Jack about the job and book a shoot. Video for trades and construction crews around Ottawa.">
-  <meta property="og:url" content="https://claude-pro-project.netlify.app/contact">
-  <meta property="og:image" content="https://claude-pro-project.netlify.app/og.png">
+  <meta property="og:url" content="https://dallaireseb-spec.github.io/local-business-websites/contact.html">
+  <meta property="og:image" content="https://dallaireseb-spec.github.io/local-business-websites/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#111114">
+  <meta name="theme-color" content="#0e0e10">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,15 +36,11 @@
   <main class="contact contact-page">
     <div class="contact-intro">
       <a class="back" href="index.html">← Back to the site</a>
-      <p class="contact-kicker">Book a shoot</p>
-      <h1 class="contact-title">Contact me</h1>
+      <h1 class="contact-title">Book a shoot</h1>
       <p class="contact-text">Tell me about the job, the crew and when you're on site. I'll get back to you within a day or two with how I'd shoot it and what the edit would look like. Ottawa and the surrounding area, in English or French.</p>
 
-      <!-- Netlify Forms: Netlify finds this form when the site is uploaded and emails each message.
-           Set where it goes in Netlify: Site configuration → Forms → Form notifications → Email. -->
-      <form class="form" id="form" name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-        <input type="hidden" name="form-name" value="booking">
-        <p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <!-- the message opens in the visitor's email app, already filled in (see contact.js) -->
+      <form class="form" id="form" novalidate>
         <div class="form-row">
           <label class="field">
             <span>Your name</span>
@@ -64,20 +60,15 @@
           <textarea name="message" rows="7" placeholder="What's the job, how long are you on site, and what do you want the video for?" required></textarea>
         </label>
         <p class="form-error" id="formError" role="alert"></p>
-        <button class="btn btn-primary" type="submit">Send message</button>
+        <button class="btn btn-dark" type="submit">Send message</button>
       </form>
-
-      <div class="sent" id="done" hidden>
-        <h2>Message sent</h2>
-        <p>Thanks. Jack will get back to you within a day or two.</p>
-      </div>
 
       <div class="sent" id="sent" hidden>
         <h2>Almost there</h2>
         <p>Your email app should have opened with the message ready to send. If it didn't, copy the message below and send it to <a href="mailto:jack@wrkflws.ca">jack@wrkflws.ca</a>.</p>
         <pre id="sentText"></pre>
         <div class="contact-actions">
-          <button class="btn btn-primary" id="copyMsg" type="button">Copy message</button>
+          <button class="btn btn-dark" id="copyMsg" type="button">Copy message</button>
           <button class="btn btn-ghost" id="editMsg" type="button">Edit message</button>
         </div>
       </div>
@@ -104,7 +95,6 @@
   </main>
 
   <footer class="foot">
-    <div class="foot-strip" aria-hidden="true"></div>
     <div class="foot-row">
       <p class="foot-wrap">That's a wrap.</p>
       <dl class="foot-slate">

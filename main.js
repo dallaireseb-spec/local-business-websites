@@ -33,68 +33,118 @@
       desc: "Fast, eye-catching, built to stop the scroll. The other half of the funnel is the slower stuff that builds trust.", credit: "Shoot · Edit" },
   ];
 
-  // a faint corner mark over every player (sits on top, lets clicks through to the video)
-  const MARK = `<span class="mark" aria-hidden="true">© @scaljng</span>`;
-  const embed = code => MARK +
-    `<iframe src="https://www.instagram.com/reel/${code}/embed" loading="lazy" scrolling="no" allowtransparency="true" allow="autoplay; encrypted-media; picture-in-picture" title="Reel on Instagram"></iframe>`;
-
-  /* ---------- timecode helpers (24 fps, like his timeline) ---------- */
+  const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, "0");
-  const tc = sec => `00:${pad(Math.floor(sec / 60))}:${pad(sec % 60)}:00`;
-  let at = 0;
-  WORK.forEach(w => { w.in = at; at += w.len; });
-  const total = at;
+  const colour = w => TRADES[w.trade];
 
-  /* ---------- build the timeline ---------- */
-  const lanes = {
-    titles: document.getElementById("laneTitles"),
-    clips: document.getElementById("laneClips"),
-    audio: document.getElementById("laneAudio"),
-    strip: document.getElementById("laneStrip"),
+  /* ---------- Instagram players ----------
+     A faint corner mark sits over every player and lets clicks through to the video. */
+  const MARK = `<span class="mark" aria-hidden="true">© @scaljng</span>`;
+  function makeFrame(code) {
+    const f = document.createElement("iframe");
+    f.src = `https://www.instagram.com/reel/${code}/embed`;
+    f.loading = "lazy";
+    f.allow = "autoplay; encrypted-media; picture-in-picture";
+    f.title = "Reel on Instagram";
+    f.setAttribute("scrolling", "no");
+    f.dataset.code = code;
+    return f;
+  }
+
+  /* One video at a time. The reels live in Instagram's frames; clicking into one moves focus to it,
+     which tells us it's playing. We can't press pause on it, so stopping a reel means reloading it. */
+  let playing = null;
+  let lastFrame = null;
+  let onPlay = () => {};
+  function stop() {
+    if (!playing) return;
+    const old = playing;
+    playing = null;
+    if (old.isConnected) old.replaceWith(makeFrame(old.dataset.code));
+    onPlay();
+  }
+  const checkFocus = () => {
+    const el = document.activeElement;
+    const f = el && el.tagName === "IFRAME" ? el : null;
+    if (f === lastFrame) return;
+    lastFrame = f;
+    if (!f || f === playing) return;
+    stop();
+    playing = f;
+    onPlay();
   };
-  const ruler = document.getElementById("ruler");
-  /* Everything on the timeline sits on one time scale: PPS pixels per second.
-     Clips, titles, waveform, ruler and playhead all use the same seconds -> px. */
-  const timeline = document.getElementById("timeline");
-  const playhead = document.getElementById("playhead");
-  const HEAD = 44;          // width of the V1/V2/A1 labels
-  const GAP = 3;            // space between clips
-  let PPS = 2.6;
+  addEventListener("blur", () => setTimeout(checkFocus));
+  setInterval(checkFocus, 300); // moving from one reel straight to another sends no event, so look
 
+  /* ---------- the strip of reels ---------- */
+  const strip = $("strip");
   WORK.forEach((w, i) => {
-    const t = document.createElement("div");
-    t.className = "t-title";
-    t.textContent = w.client;
-    lanes.titles.appendChild(t);
-    w.titleEl = t;
+    const li = document.createElement("li");
+    li.className = "reel";
+    li.style.setProperty("--c", colour(w));
+    li.innerHTML = `
+      <div class="player">
+        <div class="player-bar"><span>${w.client}</span><button class="float-close" type="button" aria-label="Stop following and put the video back">×</button></div>
+        <div class="screen">${MARK}</div>
+      </div>
+      <button class="reel-cover" type="button" tabindex="-1" aria-label="${w.title}, ${w.client}"><span>${w.client}</span></button>`;
+    strip.appendChild(li);
+    w.reelEl = li;
+    w.playerEl = li.querySelector(".player");
+    w.screenEl = li.querySelector(".screen");
+    li.querySelector(".reel-cover").addEventListener("click", () => select(i));
+  });
 
-    // a div acting as a button: some browsers (Firefox, Safari) won't let a drag start on a real <button>
+  // only the reels near the selected one are loaded, so the page stays quick
+  const loadNear = i => WORK.forEach((w, j) => {
+    if (j >= i - 1 && j <= i + 4 && !w.screenEl.querySelector("iframe")) w.screenEl.prepend(makeFrame(w.code));
+  });
+
+  const stripLeft = i => {
+    const el = WORK[i].reelEl;
+    const base = WORK[0].reelEl.offsetLeft;
+    return el.offsetLeft - base;
+  };
+
+  // swiping the strip picks whichever reel it settles on
+  let settle = 0, gliding = 0; // gliding: until when the strip is being moved by a click, not a swipe
+  const onSettle = () => {
+    if (Date.now() < gliding && Math.abs(stripLeft(current) - strip.scrollLeft) > 2) { settle = setTimeout(onSettle, 200); return; }
+    let best = 0;
+    WORK.forEach((w, i) => {
+      if (Math.abs(stripLeft(i) - strip.scrollLeft) < Math.abs(stripLeft(best) - strip.scrollLeft)) best = i;
+    });
+    select(best, false);
+  };
+  strip.addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(onSettle, 140); }, { passive: true });
+
+  /* ---------- the timeline ----------
+     Everything sits on one time scale: PPS pixels per second. */
+  const timeline = $("timeline"), playhead = $("playhead"), ruler = $("ruler");
+  const GAP = 3, MIN_PPS = 2.6;
+  let PPS = MIN_PPS, at = 0;
+  WORK.forEach((w, i) => {
+    w.in = at; at += w.len;
+    // a div acting as a button: some browsers won't let a drag start on a real <button>
     const c = document.createElement("div");
     c.className = "clip";
     c.setAttribute("role", "button");
     c.tabIndex = 0;
     c.setAttribute("aria-label", `${w.title}, ${w.client}`);
-    c.style.setProperty("--c", TRADES[w.trade]);
+    c.style.setProperty("--c", colour(w));
     c.innerHTML = `<b>${w.title}</b><small>${w.trade} · ${w.year}</small>`;
     c.dataset.i = i;
-    lanes.clips.appendChild(c);
+    $("laneClips").appendChild(c);
     w.clipEl = c;
-
-    // audio for this clip: a waveform, louder in the middle
     const a = document.createElement("div");
     a.className = "wave-clip";
-    a.style.setProperty("--c", TRADES[w.trade]);
-    lanes.audio.appendChild(a);
+    a.style.setProperty("--c", colour(w));
+    $("laneAudio").appendChild(a);
     w.waveEl = a;
-
-    // colour strip directly under the clip
-    const s = document.createElement("i");
-    s.style.setProperty("--c", TRADES[w.trade]);
-    lanes.strip.appendChild(s);
-    w.stripEl = s;
   });
+  const total = at;
 
-  // waveform: one 2px bar every 4px, sized to the clip, louder in the middle
+  // waveform: one 2px bar every 4px, louder in the middle of each clip
   function drawWave(w, px) {
     const bars = Math.floor(px / 4);
     if (w.waveEl.childElementCount === bars) return;
@@ -102,208 +152,130 @@
     for (let b = 0; b < bars; b++) {
       const bar = document.createElement("i");
       const env = Math.sin(((b + 0.5) / bars) * Math.PI);
-      const h = Math.max(2, Math.round(18 * (0.3 + 0.7 * env) * (0.35 + 0.65 * Math.abs(Math.sin(b * 1.7 + w.len)))));
-      bar.style.height = h + "px";
+      bar.style.height = Math.max(2, Math.round(18 * (0.3 + 0.7 * env) * (0.35 + 0.65 * Math.abs(Math.sin(b * 1.7 + w.len))))) + "px";
       w.waveEl.appendChild(bar);
     }
   }
 
+  let current = -1;
   function layout() {
-    // fill the visible width, but never squeeze clips below a readable size
-    const avail = timeline.clientWidth - HEAD - 12;
-    PPS = Math.max(avail / total, 2.6);
-    const width = Math.ceil(total * PPS);
-    [lanes.titles, lanes.clips, lanes.audio, lanes.strip, ruler].forEach(el => (el.style.width = width + "px"));
+    const inset = ruler.offsetLeft;
+    PPS = Math.max((timeline.clientWidth - inset * 2) / total, MIN_PPS);
+    const width = Math.floor(total * PPS);
+    [$("laneClips"), $("laneAudio"), ruler].forEach(el => (el.style.width = width + "px"));
     WORK.forEach(w => {
-      // whole pixels, so thin details (the waveform) stay crisp instead of shimmering while dragging
+      // whole pixels, so the waveform stays crisp while dragging
       const x = Math.round(w.in * PPS), px = Math.max(8, Math.round(w.len * PPS) - GAP);
-      [w.titleEl, w.clipEl, w.waveEl, w.stripEl].forEach(el => { el.style.left = x + "px"; el.style.width = px + "px"; });
+      [w.clipEl, w.waveEl].forEach(el => { el.style.left = x + "px"; el.style.width = px + "px"; });
       drawWave(w, px);
     });
-    // the timeline box can start part-way into a screen pixel; nudge the waveform onto the pixel grid
-    lanes.audio.style.transform = "";
-    const dpr = devicePixelRatio || 1;
-    const frac = ((lanes.audio.getBoundingClientRect().left + timeline.scrollLeft) * dpr) % 1;
-    if (frac) lanes.audio.style.transform = `translateX(${-frac / dpr}px)`;
     ruler.innerHTML = "";
-    for (let s = 0; s <= total; s += 30) {
+    for (let s = 0; s < total - 8; s += 30) {
       const tick = document.createElement("span");
       tick.style.left = s * PPS + "px";
-      tick.textContent = tc(s).slice(3, 8);
+      tick.textContent = `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
       ruler.appendChild(tick);
     }
-    // only mention dragging when there are clips off-screen
-    document.getElementById("monHint").textContent = timeline.scrollWidth > timeline.clientWidth + 2
-      ? "Click a clip to play it · drag to see more ↓" : "Click a clip to play it ↓";
-    setHead(headSec, false);
+    if (current >= 0) {
+      placeHead();
+      strip.scrollTo({ left: stripLeft(current), behavior: "instant" });
+    }
+  }
+  const placeHead = () => { playhead.style.left = ruler.offsetLeft + Math.round(WORK[current].in * PPS) + "px"; };
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function select(i, scroll = true) {
+    i = Math.min(WORK.length - 1, Math.max(0, i));
+    if (i === current) return;
+    const first = current < 0;
+    current = i;
+    const w = WORK[i];
+    if (playing && strip.contains(playing)) stop();
+    loadNear(i);
+    document.documentElement.style.setProperty("--glow", colour(w));
+    $("nowClient").textContent = w.client;
+    $("nowTitle").textContent = w.title;
+    $("nowDesc").textContent = w.desc;
+    WORK.forEach((o, j) => [o.clipEl, o.waveEl, o.reelEl].forEach(el => el.classList.toggle("on", j === i)));
+    placeHead();
+    if (scroll) gliding = Date.now() + 1500;
+    if (scroll) strip.scrollTo({ left: stripLeft(i), behavior: first || calm ? "instant" : "smooth" });
+    // keep the playhead on screen
+    const x = playhead.offsetLeft, view = timeline.scrollLeft, tw = timeline.clientWidth;
+    if (x < view + 20 || x > view + tw - 80) timeline.scrollTo({ left: Math.max(0, x - tw / 2), behavior: calm ? "instant" : "smooth" });
   }
 
-  /* ---------- the monitor + playhead ---------- */
-  const screen = document.getElementById("screen");
-  const root = document.documentElement;
-  let current = -1;
-  let headSec = 0;
-  let loadTimer = 0;
-  let mainPlaying = false;   // set once a visitor clicks into the reel (see "floating monitor")
-  let onReelChange = () => {};
-
-  const clipAt = sec => {
-    for (let i = WORK.length - 1; i >= 0; i--) if (sec >= WORK[i].in) return i;
+  /* Drag anywhere on the timeline to slide it; click to pick the clip under the pointer.
+     On phones the browser does the sliding itself; we only listen for taps. */
+  const clipUnder = e => {
+    const sec = (e.clientX - ruler.getBoundingClientRect().left) / PPS;
+    for (let i = WORK.length - 1; i > 0; i--) if (sec >= WORK[i].in) return i;
     return 0;
   };
-
-  // put the playhead at a time; `animate` for jumps, "snap" for a quick hop while dragging
-  function setHead(sec, animate) {
-    headSec = Math.min(Math.max(sec, 0), total - 0.01);
-    playhead.classList.toggle("glide", animate === true);
-    playhead.classList.toggle("snap", animate === "snap");
-    playhead.style.left = HEAD + headSec * PPS + "px";
-    select(clipAt(headSec));
-  }
-
-  // keep the playhead on screen inside the scrolling timeline
-  function follow() {
-    const x = HEAD + headSec * PPS;
-    const view = timeline.scrollLeft, w = timeline.clientWidth;
-    if (x < view + HEAD + 20 || x > view + w - 40) {
-      timeline.scrollTo({ left: Math.max(0, x - w / 2), behavior: "smooth" });
-    }
-  }
-
-  function select(i) {
-    if (i === current) return;
-    current = i;
-    mainPlaying = false; // a fresh reel isn't playing until it's clicked
-    onReelChange();
-    const w = WORK[i];
-    root.style.setProperty("--glow", TRADES[w.trade]);
-    document.getElementById("nowClient").textContent = w.client;
-    document.getElementById("nowTitle").textContent = w.title;
-    document.getElementById("nowDesc").textContent = w.desc;
-    document.getElementById("monTitle").textContent = w.trade;
-    // the reel's length (Instagram's player doesn't share the playing time, so no running clock)
-    document.getElementById("monTc").textContent = `${Math.floor(w.len / 60)}:${pad(w.len % 60)}`;
-    WORK.forEach((o, j) => {
-      o.clipEl.classList.toggle("on", j === i);
-      o.stripEl.classList.toggle("on", j === i);
-      o.waveEl.classList.toggle("on", j === i);
-    });
-    clearTimeout(loadTimer);
-    screen.innerHTML = `<div class="loading">Loading reel…</div>`;
-    loadTimer = setTimeout(() => { if (current === i) screen.innerHTML += embed(w.code); }, 0);
-  }
-
-  /* Drag anywhere on the timeline: slide it left and right to see later videos.
-     Click without dragging: the playhead jumps to the start of the video under the pointer
-     (the reels can't start mid-way, so it never stops in the middle of a clip). */
-  const secFromPointer = e => {
-    const sec = (e.clientX - timeline.getBoundingClientRect().left + timeline.scrollLeft - HEAD) / PPS;
-    return WORK[clipAt(Math.max(0, sec))].in + 0.01;
-  };
-
-  let press = null; // { x, left, moved }
+  let press = null;
+  timeline.tabIndex = 0;
   timeline.addEventListener("pointerdown", e => {
-    if (e.button !== 0 || e.target.closest(".track-name")) return;
-    if (e.pointerType === "mouse") {
-      e.preventDefault(); // no native drag or text selection
-      timeline.focus({ preventScroll: true }); // keep arrow keys working
-    }
-    press = { x: e.clientX, left: timeline.scrollLeft, moved: false, touch: e.pointerType !== "mouse" };
-    // on phones the browser does the sliding itself (smooth, with momentum); we only listen for taps
-    if (!press.touch) timeline.setPointerCapture(e.pointerId);
+    if (e.button !== 0) return;
+    const touch = e.pointerType !== "mouse";
+    press = { x: e.clientX, left: timeline.scrollLeft, moved: false, touch };
+    if (touch) return;
+    e.preventDefault(); // no text selection or native drag
+    timeline.focus({ preventScroll: true });
+    timeline.setPointerCapture(e.pointerId);
   });
   timeline.addEventListener("pointermove", e => {
     if (!press) return;
     const dx = e.clientX - press.x;
-    if (press.touch) { if (Math.abs(dx) >= 8) press.moved = true; return; }
-    if (!press.moved && Math.abs(dx) < 5) return; // a small wobble is still a click
-    if (!press.moved) { press.moved = true; timeline.classList.add("panning"); }
+    if (Math.abs(dx) >= (press.touch ? 8 : 5)) press.moved = true;
+    if (!press.moved || press.touch) return;
+    timeline.classList.add("panning");
     timeline.scrollLeft = Math.round(press.left - dx);
   });
   timeline.addEventListener("pointerup", e => {
     if (!press) return;
-    const clicked = !press.moved;
+    const click = !press.moved;
     press = null;
     timeline.classList.remove("panning");
-    if (clicked) { setHead(secFromPointer(e), true); follow(); }
+    if (click) select(clipUnder(e));
   });
   timeline.addEventListener("pointercancel", () => { press = null; timeline.classList.remove("panning"); });
-  // Enter/Space on a focused clip picks it too
+  timeline.addEventListener("dragstart", e => e.preventDefault());
   timeline.addEventListener("keydown", e => {
     const clip = e.target.closest(".clip");
-    if (!clip || (e.key !== "Enter" && e.key !== " ")) return;
-    e.preventDefault();
-    setHead(WORK[+clip.dataset.i].in + 0.01, true); follow();
+    if (clip && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(+clip.dataset.i); }
+    if (e.key === "ArrowRight") { e.preventDefault(); select(current + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); select(current - 1); }
   });
-  // stop the browser's own drag-and-drop from hijacking a drag on the timeline
-  timeline.addEventListener("dragstart", e => e.preventDefault());
 
-  // arrow keys step clip to clip, like an edit
-  timeline.tabIndex = 0;
-  timeline.addEventListener("keydown", e => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    e.preventDefault();
-    const i = Math.min(WORK.length - 1, Math.max(0, current + (e.key === "ArrowRight" ? 1 : -1)));
-    setHead(WORK[i].in + 0.01, true);
-    follow();
+  /* ---------- the reel follows you ----------
+     Once a reel is playing and you scroll past it, it follows you in the corner. The × puts it back
+     and stops it following for the rest of the visit. It is only restyled, never moved in the page,
+     so it keeps playing. */
+  let stageInView = true;
+  let noFollow = sessionStorage.getItem("noFollow") === "1";
+  function updateFloat() {
+    WORK.forEach(w => {
+      const on = !!playing && w.screenEl.contains(playing) && !stageInView && !noFollow;
+      w.playerEl.classList.toggle("floating", on);
+    });
+    $("stage").classList.toggle("lifted", !!document.querySelector(".player.floating"));
+  }
+  onPlay = updateFloat;
+  new IntersectionObserver(([e]) => { stageInView = e.isIntersecting; updateFloat(); }, { threshold: 0.25 }).observe($("stage"));
+  strip.addEventListener("click", e => {
+    if (!e.target.closest(".float-close")) return;
+    noFollow = true;
+    sessionStorage.setItem("noFollow", "1");
+    updateFloat();
   });
+
+  /* ---------- selected work ---------- */
+  document.querySelectorAll(".case").forEach(c => c.style.setProperty("--c", TRADES[c.dataset.trade]));
+  document.querySelectorAll(".case-player").forEach(p => { p.innerHTML = MARK; p.prepend(makeFrame(p.dataset.code)); });
 
   addEventListener("resize", layout);
   layout();
-  setHead(0.01, false);
-
-  /* ---------- floating monitor ----------
-     Once a reel is playing and you scroll past it, the monitor follows you in the corner.
-     The × puts it back and stops it following for the rest of the visit.
-     It is only restyled, never moved in the page, so the reel keeps playing. */
-  const monitor = document.getElementById("monitor");
-  const slot = document.getElementById("monitorSlot");
-  const bayMain = document.querySelector(".bay-main");
-  let slotInView = true;
-  let noFollow = sessionStorage.getItem("noFollow") === "1";
-
-  function setFloating(on) {
-    if (on === monitor.classList.contains("floating")) return;
-    // hold the monitor's space so the page doesn't jump
-    slot.style.minHeight = on ? monitor.offsetHeight + "px" : "";
-    slot.style.minWidth = on ? monitor.offsetWidth + "px" : "";
-    monitor.classList.toggle("floating", on);
-    bayMain.classList.toggle("lifted", on);
-  }
-  const updateFloat = () => setFloating(mainPlaying && !slotInView && !noFollow);
-  onReelChange = updateFloat;
-
-  new IntersectionObserver(([e]) => { slotInView = e.isIntersecting; updateFloat(); },
-    { threshold: 0.25 }).observe(slot);
-
-  /* The reels live in Instagram's frames; clicking into one moves focus to it, which tells us it's playing.
-     Focus can jump straight from one reel to another without the window noticing, so check
-     which frame has focus whenever the page itself doesn't. */
-  let lastFrame = null;
-  const checkFocus = () => {
-    const f = document.activeElement;
-    if (f === lastFrame) return;
-    lastFrame = f && f.tagName === "IFRAME" ? f : null;
-    if (!lastFrame) return;
-    if (screen.contains(lastFrame)) { mainPlaying = true; updateFloat(); }
-    else stopMain(); // another reel started: one video at a time
-  };
-  addEventListener("blur", () => setTimeout(checkFocus));
-  setInterval(checkFocus, 300); // hasFocus() stays true while any reel has focus, so always check
-
-  // reload the main reel to stop its sound (used when another video opens)
-  const stopMain = () => { if (!mainPlaying) return; const i = current; current = -1; select(i); };
-
-  document.getElementById("floatClose").addEventListener("click", () => {
-    noFollow = true;
-    sessionStorage.setItem("noFollow", "1");
-    setFloating(false);
-  });
-
-  /* ---------- selected work: three case studies, each with its reel ---------- */
-  document.querySelectorAll(".case").forEach(c => c.style.setProperty("--c", TRADES[c.dataset.trade]));
-  document.querySelectorAll(".case-player").forEach(p => { p.innerHTML = embed(p.dataset.code); });
-
+  select(0);
   document.fonts.ready.then(layout);
 
   /* ---------- quiet fade-in ---------- */
@@ -312,10 +284,13 @@
   }, { rootMargin: "0px 0px -6% 0px" });
   document.querySelectorAll(".fade").forEach(el => io.observe(el));
 
-  document.getElementById("year").textContent = new Date().getFullYear();
+  $("year").textContent = new Date().getFullYear();
 
-  // once the page scrolls, the top bar gets a solid backing so text doesn't show through it
-  const bar = document.querySelector(".bar");
-  const shade = () => bar.classList.toggle("scrolled", scrollY > 8);
+  // the small name in the top bar appears once the big one has scrolled away
+  const bar = document.querySelector(".bar"), wordmark = document.querySelector(".wordmark");
+  const shade = () => {
+    bar.classList.toggle("scrolled", scrollY > 8);
+    bar.classList.toggle("named", wordmark.getBoundingClientRect().bottom < 60);
+  };
   addEventListener("scroll", shade, { passive: true }); shade();
 })();
