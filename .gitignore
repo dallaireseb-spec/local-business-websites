@@ -13,3 +13,6 @@ Thumbs.db
 # Client notes stay on this computer (private client details)
 clients/*/notes.md
 !clients/_example/notes.md
+
+# private build plans
+clients/*/PLAN.md
