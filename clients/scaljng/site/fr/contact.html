@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact · Jack Sonkodi · Vidéo pour les métiers de la construction · Ottawa</title>
+  <meta name="description" content="Réservez un tournage avec Jack Sonkodi : vidéo pour les équipes de construction et de métiers de la région d'Ottawa.">
+  <!-- link previews (texts, Instagram, Facebook). If the site moves to its own domain, update these URLs. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jack Sonkodi">
+  <meta property="og:title" content="Réserver un tournage · Jack Sonkodi">
+  <meta property="og:description" content="Parlez du chantier à Jack et réservez un tournage. Vidéo pour les équipes de métiers de la région d'Ottawa.">
+  <meta property="og:url" content="https://dallaireseb-spec.github.io/local-business-websites/fr/contact.html">
+  <meta property="og:image" content="https://dallaireseb-spec.github.io/local-business-websites/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0e0e10">
+  <link rel="canonical" href="https://dallaireseb-spec.github.io/local-business-websites/fr/contact.html">
+  <link rel="alternate" hreflang="en-CA" href="https://dallaireseb-spec.github.io/local-business-websites/contact.html">
+  <link rel="alternate" hreflang="fr-CA" href="https://dallaireseb-spec.github.io/local-business-websites/fr/contact.html">
+  <link rel="alternate" hreflang="x-default" href="https://dallaireseb-spec.github.io/local-business-websites/contact.html">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../icon-180.png">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body class="page-contact">
+
+  <header class="bar">
+    <a href="index.html" class="bar-name">Jack Sonkodi</a>
+    <nav class="bar-nav">
+      <a href="index.html#work">Projets</a>
+      <a href="index.html#approach">Approche</a>
+      <a href="../contact.html" class="lang" lang="en" hreflang="en-CA" aria-label="English version">EN</a>
+      <a href="contact.html" class="bar-cta" aria-current="page">Réserver un tournage</a>
+    </nav>
+  </header>
+
+  <main class="contact contact-page">
+    <div class="contact-intro">
+      <a class="back" href="index.html">← Retour au site</a>
+      <h1 class="contact-title">Réserver un tournage</h1>
+      <p class="contact-text">Parlez-moi du chantier, de l'équipe et de vos dates. Je vous reviens d'ici un jour ou deux avec ma vision du tournage et du montage. Ottawa et les environs, en français ou en anglais.</p>
+
+      <!-- the message opens in the visitor's email app, already filled in (see contact.js) -->
+      <form class="form" id="form" novalidate>
+        <div class="form-row">
+          <label class="field">
+            <span>Votre nom</span>
+            <input name="name" type="text" autocomplete="name" required>
+          </label>
+          <label class="field">
+            <span>Courriel ou téléphone</span>
+            <input name="reply" type="text" autocomplete="email" required>
+          </label>
+        </div>
+        <fieldset class="field pick">
+          <legend>C'est quel genre de chantier?</legend>
+          <label><input type="radio" name="trade" value="Toiture" required><span>Toiture</span></label>
+          <label><input type="radio" name="trade" value="Charpente" required><span>Charpente</span></label>
+          <label><input type="radio" name="trade" value="Béton" required><span>Béton</span></label>
+          <label><input type="radio" name="trade" value="Paysagement" required><span>Paysagement</span></label>
+          <label><input type="radio" name="trade" value="Autre chose" required><span>Autre chose</span></label>
+        </fieldset>
+        <fieldset class="field pick">
+          <legend>Il vous faut quoi?</legend>
+          <label><input type="radio" name="kind" value="Court reel" required><span>Court reel</span></label>
+          <label><input type="radio" name="kind" value="Publicité" required><span>Publicité</span></label>
+          <label><input type="radio" name="kind" value="Vidéo complète du projet" required><span>Vidéo complète du projet</span></label>
+          <label><input type="radio" name="kind" value="Pas encore certain" required><span>Pas encore certain</span></label>
+        </fieldset>
+        <label class="field">
+          <span>Quand êtes-vous sur le chantier? (facultatif)</span>
+          <input name="when" type="text" placeholder="p. ex. deux semaines en mai, à Kanata">
+        </label>
+        <label class="field">
+          <span>Autre chose à ajouter? (facultatif)</span>
+          <textarea name="message" rows="5" placeholder="L'équipe, le chantier, à quoi servira la vidéo"></textarea>
+        </label>
+        <p class="form-error" id="formError" role="alert"></p>
+        <button class="btn btn-dark" type="submit">Écrire le courriel</button>
+      </form>
+
+      <div class="sent" id="sent" hidden>
+        <h2>On y est presque</h2>
+        <p>Votre application de courriel devrait s'être ouverte avec le message prêt à envoyer. Sinon, copiez le message ci-dessous et envoyez-le à <a href="mailto:jack@wrkflws.ca">jack@wrkflws.ca</a>.</p>
+        <pre id="sentText"></pre>
+        <div class="contact-actions">
+          <button class="btn btn-dark" id="copyMsg" type="button">Copier le message</button>
+          <button class="btn btn-ghost" id="editMsg" type="button">Modifier le message</button>
+        </div>
+      </div>
+    </div>
+
+    <dl class="contact-card">
+      <div class="contact-item">
+        <dt>Courriel</dt>
+        <dd><a href="mailto:jack@wrkflws.ca">jack@wrkflws.ca</a></dd>
+      </div>
+      <div class="contact-item">
+        <dt>Téléphone</dt>
+        <dd><a href="tel:+16138180824">(613) 818-0824</a></dd>
+      </div>
+      <div class="contact-item">
+        <dt>Instagram</dt>
+        <dd><a href="https://www.instagram.com/scaljng/" target="_blank" rel="noopener">@scaljng</a></dd>
+      </div>
+      <div class="contact-item">
+        <dt>Basé à</dt>
+        <dd>Ottawa, ON</dd>
+      </div>
+    </dl>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-row">
+      <p class="foot-wrap">C'est dans la boîte.</p>
+      <dl class="foot-slate">
+        <div><dt>Tourné et monté par</dt><dd>Jack Sonkodi</dd></div>
+        <div><dt>Services</dt><dd>Scénario · Tournage · Montage</dd></div>
+        <div><dt>Langues</dt><dd>English · Français</dd></div>
+        <div><dt>Année</dt><dd>© <span id="year"></span></dd></div>
+      </dl>
+      <button class="snow-switch" id="snowSwitch" type="button" hidden>Arrêter la neige</button>
+      <a href="index.html" class="foot-top">Retour au site ↑</a>
+    </div>
+  </footer>
+
+  <script src="../contact.js"></script>
+  <script src="../links.js"></script>
+  <script src="../snow.js"></script>
+</body>
+</html>

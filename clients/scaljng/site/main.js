@@ -10,31 +10,48 @@
     Ads:           "var(--pink)",
   };
 
+  const FR = document.documentElement.lang.startsWith("fr");
+  const TRADES_FR = { Framing: "Charpente", Roofing: "Toiture", Landscaping: "Paysagement", Hardscaping: "Pavage", Ads: "Publicité" };
+
+  /* To add a reel: copy a line, change the code (the part after /reel/ in its Instagram link), and
+     check it plays: some reels are blocked by Instagram from playing on other websites. `fr` is the
+     description on the French site. */
   const WORK = [
     { code: "C_Qp46lxZL9", client: "Murdock × C.W. Custom Carpentry", title: "We're goin' up", trade: "Framing", year: 2024, len: 40,
-      desc: "An addition going up, shot from the air while the crew sets trusses on the second floor.", credit: "Drone · Edit" },
+      desc: "An addition going up, shot from the air while the crew sets trusses on the second floor.",
+      fr: "Un agrandissement qui prend forme, filmé du haut des airs pendant que l'équipe pose les fermes du deuxième étage.", credit: "Drone · Edit" },
     { code: "DdZGPRCOinV", client: "Toitures Cossette", title: "Peu importe les conditions", trade: "Roofing", year: 2026, len: 62,
-      desc: "A film about how far this roofing crew goes for its clients. Concept, script, shoot and edit, all produced in French.", credit: "Concept · Script · Shoot · Edit · French" },
+      desc: "A film about how far this roofing crew goes for its clients. Concept, script, shoot and edit, all produced in French.",
+      fr: "Un film sur tout ce que cette équipe de couvreurs fait pour ses clients. Concept, scénario, tournage et montage, le tout en français.", credit: "Concept · Script · Shoot · Edit · French" },
     { code: "DZ-VlryOeqm", client: "KSJ Contracting", title: "Precision at every turn", trade: "Hardscaping", year: 2026, len: 48,
-      desc: "Rosebel slabs cut into perfect circles, a natural-finish porch with a ramp built to code, and a custom cedar fence.", credit: "Shoot · Edit" },
+      desc: "Rosebel slabs cut into perfect circles, a natural-finish porch with a ramp built to code, and a custom cedar fence.",
+      fr: "Des dalles Rosebel taillées en cercles parfaits, un porche au fini naturel avec une rampe conforme au code et une clôture de cèdre sur mesure.", credit: "Shoot · Edit" },
     { code: "DdbqK9EuJMH", client: "Ottawa Roofing", title: "People are still buying", trade: "Roofing", year: 2026, len: 34,
-      desc: "An ad for a tough market. Buyers are hesitant, but they're still buying, and they pick the company that looks the part.", credit: "Ad · Shoot · Edit" },
+      desc: "An ad for a tough market. Buyers are hesitant, but they're still buying, and they pick the company that looks the part.",
+      fr: "Une pub pour un marché difficile. Les acheteurs hésitent, mais ils achètent encore, et ils choisissent l'entreprise qui a l'air sérieuse.", credit: "Ad · Shoot · Edit" },
     { code: "Ddo3UcsuXLb", client: "CAI × Eardley Landscape", title: "Something different", trade: "Landscaping", year: 2026, len: 44,
-      desc: "A six-truck backyard build in Carleton Place: the kind of space most homeowners would kill for.", credit: "Shoot · Edit" },
+      desc: "A six-truck backyard build in Carleton Place: the kind of space most homeowners would kill for.",
+      fr: "Une cour aménagée à Carleton Place, six camions sur place : le genre d'espace dont rêvent la plupart des propriétaires.", credit: "Shoot · Edit" },
     { code: "Da8I61IOBVD", client: "Magic Squeegee", title: "Launch ad", trade: "Ads", year: 2026, len: 30,
-      desc: "Built from the ground up for Troy's new page: strategy, script, shoot and edit, made to grab attention and build trust.", credit: "Strategy · Script · Shoot · Edit" },
+      desc: "Built from the ground up for Troy's new page: strategy, script, shoot and edit, made to grab attention and build trust.",
+      fr: "Créée de A à Z pour la nouvelle page de Troy : stratégie, scénario, tournage et montage, pour capter l'attention et bâtir la confiance.", credit: "Strategy · Script · Shoot · Edit" },
     { code: "DaS_jWNu8QA", client: "Vanity Roofing", title: "The real flex", trade: "Roofing", year: 2026, len: 36,
-      desc: "A long-running client. Good people, high standards, and the unsung heroes on the roof.", credit: "Shoot · Edit" },
+      desc: "A long-running client. Good people, high standards, and the unsung heroes on the roof.",
+      fr: "Un client de longue date. Du bon monde, des standards élevés et les héros méconnus du toit.", credit: "Shoot · Edit" },
     { code: "DMdrRYNRUjZ", client: "Roofing crew", title: "Villains", trade: "Roofing", year: 2025, len: 26,
-      desc: "A new look: hard black and white that makes the crew look like movie villains.", credit: "Shoot · Edit · Sound design by Paddy Cartwright" },
+      desc: "A new look: hard black and white that makes the crew look like movie villains.",
+      fr: "Un nouveau style : un noir et blanc tranché qui donne à l'équipe des airs de méchants de cinéma.", credit: "Shoot · Edit · Sound design by Paddy Cartwright" },
     { code: "DCFGt9kxOVE", client: "Develeko", title: "More energy", trade: "Framing", year: 2024, len: 24,
-      desc: "You said you wanted more energy.", credit: "Shoot · Edit" },
+      desc: "You said you wanted more energy.",
+      fr: "Vous vouliez plus d'énergie. En voilà.", credit: "Shoot · Edit" },
     { code: "DNGUSamxzlr", client: "Roofing", title: "Just showing off", trade: "Roofing", year: 2025, len: 22,
-      desc: "Fast, eye-catching, built to stop the scroll. The other half of the funnel is the slower stuff that builds trust.", credit: "Shoot · Edit" },
+      desc: "Fast, eye-catching, built to stop the scroll. The other half of the funnel is the slower stuff that builds trust.",
+      fr: "Rapide, accrocheur, fait pour arrêter le défilement. Les vidéos plus lentes, elles, bâtissent la confiance.", credit: "Shoot · Edit" },
   ];
 
   const $ = id => document.getElementById(id);
   const pad = n => String(n).padStart(2, "0");
+  const trade = w => (FR && TRADES_FR[w.trade]) || w.trade;
   const colour = w => TRADES[w.trade];
 
   /* ---------- Instagram players ----------
@@ -45,7 +62,7 @@
     f.src = `https://www.instagram.com/reel/${code}/embed`;
     f.loading = "lazy";
     f.allow = "autoplay; encrypted-media; picture-in-picture";
-    f.title = "Reel on Instagram";
+    f.title = FR ? "Vidéo Instagram" : "Reel on Instagram";
     f.setAttribute("scrolling", "no");
     f.dataset.code = code;
     return f;
@@ -84,7 +101,7 @@
     li.style.setProperty("--c", colour(w));
     li.innerHTML = `
       <div class="player">
-        <div class="player-bar"><span>${w.client}</span><button class="float-close" type="button" aria-label="Stop following and put the video back">×</button></div>
+        <div class="player-bar"><span>${w.client}</span><button class="float-close" type="button" aria-label="${FR ? "Remettre la vidéo à sa place" : "Stop following and put the video back"}">×</button></div>
         <div class="screen">${MARK}</div>
       </div>
       <button class="reel-cover" type="button" tabindex="-1" aria-label="${w.title}, ${w.client}"><span>${w.client}</span></button>`;
@@ -132,7 +149,7 @@
     c.tabIndex = 0;
     c.setAttribute("aria-label", `${w.title}, ${w.client}`);
     c.style.setProperty("--c", colour(w));
-    c.innerHTML = `<b>${w.title}</b><small>${w.trade} · ${w.year}</small>`;
+    c.innerHTML = `<b>${w.title}</b><small>${trade(w)} · ${w.year}</small>`;
     c.dataset.i = i;
     $("laneClips").appendChild(c);
     w.clipEl = c;
@@ -195,7 +212,7 @@
     document.documentElement.style.setProperty("--glow", colour(w));
     $("nowClient").textContent = w.client;
     $("nowTitle").textContent = w.title;
-    $("nowDesc").textContent = w.desc;
+    $("nowDesc").textContent = FR ? w.fr : w.desc;
     WORK.forEach((o, j) => [o.clipEl, o.waveEl, o.reelEl].forEach(el => el.classList.toggle("on", j === i)));
     placeHead();
     if (scroll) gliding = Date.now() + 1500;

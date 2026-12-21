@@ -4,6 +4,8 @@
    Gmail or Outlook in the browser). So every click also copies the address or number and shows
    a small note, with one-click links to write the email in Gmail or Outlook on the web. */
 (() => {
+  const FR = document.documentElement.lang.startsWith("fr");
+  const t = (en, fr) => (FR ? fr : en);
   const toast = document.createElement("div");
   toast.className = "toast";
   toast.setAttribute("role", "status");
@@ -26,10 +28,10 @@
       if (isPhone) return; // the phone's mail app handles it
       const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(addr)}`;
       const outlook = `https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(addr)}`;
-      const links = `<span class="toast-links">Write in <a href="${gmail}" target="_blank" rel="noopener">Gmail</a> · <a href="${outlook}" target="_blank" rel="noopener">Outlook</a></span>`;
+      const links = `<span class="toast-links">${t("Write in", "Écrire dans")} <a href="${gmail}" target="_blank" rel="noopener">Gmail</a> · <a href="${outlook}" target="_blank" rel="noopener">Outlook</a></span>`;
       copy(addr)
-        .then(() => show(`Email copied: <b>${addr}</b>${links}`, 6000))
-        .catch(() => show(`Email Jack at <b>${addr}</b>${links}`, 6000));
+        .then(() => show(`${t("Email copied:", "Courriel copié :")} <b>${addr}</b>${links}`, 6000))
+        .catch(() => show(`${t("Email Jack at", "Écrivez à Jack :")} <b>${addr}</b>${links}`, 6000));
     });
   });
 
@@ -39,8 +41,8 @@
       e.preventDefault(); // a computer can't call: copy the number instead
       const num = a.textContent.trim();
       copy(num)
-        .then(() => show(`Number copied: <b>${num}</b>`, 4000))
-        .catch(() => show(`Call or text Jack at <b>${num}</b>`, 5000));
+        .then(() => show(`${t("Number copied:", "Numéro copié :")} <b>${num}</b>`, 4000))
+        .catch(() => show(`${t("Call or text Jack at", "Appelez ou textez Jack :")} <b>${num}</b>`, 5000));
     });
   });
 })();
