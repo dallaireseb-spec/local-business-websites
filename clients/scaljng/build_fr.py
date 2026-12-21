@@ -37,7 +37,7 @@ INDEX = [
     (f'canonical" href="{BASE}"', f'canonical" href="{BASE}fr/"'),
     ('href="fr/"', 'href="../"'),
     ('src="main.js?', 'src="../main.js?'),
-    ('  <script src="gift.js"></script>\n', ''),
+    ('  <script src="gift.js?v=20261221b"></script>\n', ''),
     ('You build spaces.<br>We build stories.', 'Vous bâtissez des espaces.<br>On bâtit des histoires.'),
     ('aria-label="All reels"', 'aria-label="Toutes les vidéos"'),
     ("The trades are full of great stories. Most businesses just aren't telling them.",
