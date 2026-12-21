@@ -1,17 +1,16 @@
-/* Snow in December. Falls over the page, never blocks a click, and has an off switch in the footer.
-   Preview it any time with ?snow. People who ask their device for less motion don't get it. */
+/* Snow in December. Falls over the page and never blocks a click. Switched on and off with Effects in the
+   top menu (prefs.js). Preview it any time with ?snow. */
 (() => {
-  const FR = document.documentElement.lang.startsWith("fr");
+  const root = document.documentElement;
   const wanted = new Date().getMonth() === 11 || /[?&](snow|gift)\b/.test(location.search);
-  const button = document.getElementById("snowSwitch");
-  if (!wanted || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!wanted) return;
 
   const canvas = document.createElement("canvas");
   canvas.className = "snow";
   canvas.setAttribute("aria-hidden", "true");
   document.body.appendChild(canvas);
   const ctx = canvas.getContext("2d");
-  let W, H, flakes = [], on = localStorage.getItem("snow") !== "off", raf = 0, last = 0;
+  let W, H, flakes = [], raf = 0, last = 0;
 
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2);
@@ -27,7 +26,7 @@
   function frame(t) {
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = root.dataset.theme === "light" ? "#8fb4d4" : "#fff"; // white would vanish on the light page
     for (const f of flakes) {
       f.y += f.v * dt;
       f.s += dt;
@@ -41,11 +40,9 @@
   }
   function apply() {
     cancelAnimationFrame(raf);
-    if (on) { last = performance.now(); raf = requestAnimationFrame(frame); } else ctx.clearRect(0, 0, W, H);
-    button.textContent = on ? (FR ? "Arrêter la neige" : "Turn snow off") : (FR ? "Faire neiger" : "Turn snow on");
+    if (!root.classList.contains("no-fx")) { last = performance.now(); raf = requestAnimationFrame(frame); } else ctx.clearRect(0, 0, W, H);
   }
-  button.hidden = false;
-  button.addEventListener("click", () => { on = !on; localStorage.setItem("snow", on ? "on" : "off"); apply(); });
+  addEventListener("prefs", apply);
   let w = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== w || innerHeight > H) { w = innerWidth; size(); } });
   size(); apply();
