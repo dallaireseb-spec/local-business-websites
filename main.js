@@ -57,14 +57,14 @@
   /* ---------- Instagram players ----------
      A faint corner mark sits over every player and lets clicks through to the video. */
   const MARK = `<span class="mark" aria-hidden="true">© @scaljng</span>`;
-  function makeFrame(code) {
+  function makeFrame(code, lazy) {
     const f = document.createElement("iframe");
-    f.src = `https://www.instagram.com/reel/${code}/embed`;
-    f.loading = "lazy";
+    if (lazy) f.loading = "lazy"; // set before src, or it has no effect
     f.allow = "autoplay; encrypted-media; picture-in-picture";
     f.title = FR ? "Vidéo Instagram" : "Reel on Instagram";
     f.setAttribute("scrolling", "no");
     f.dataset.code = code;
+    f.src = `https://www.instagram.com/reel/${code}/embed`;
     return f;
   }
 
@@ -288,7 +288,7 @@
 
   /* ---------- selected work ---------- */
   document.querySelectorAll(".case").forEach(c => c.style.setProperty("--c", TRADES[c.dataset.trade]));
-  document.querySelectorAll(".case-player").forEach(p => { p.innerHTML = MARK; p.prepend(makeFrame(p.dataset.code)); });
+  document.querySelectorAll(".case-player").forEach(p => { p.innerHTML = MARK; p.prepend(makeFrame(p.dataset.code, true)); });
 
   addEventListener("resize", layout);
   layout();
