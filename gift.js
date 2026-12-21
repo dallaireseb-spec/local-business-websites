@@ -1,7 +1,7 @@
 /* The gift opening: only shows on index.html?gift. Change the words here. */
 (() => {
   const TO = "Jack";
-  const FROM = "your buddy";
+  const FROM = "Seb";
   const TITLE = "Merry Christmas, Jack";
   const MESSAGE = "You spend all year telling other people's stories. This one's yours.";
 
