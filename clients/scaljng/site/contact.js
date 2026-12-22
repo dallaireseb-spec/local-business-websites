@@ -27,13 +27,13 @@
     const subject = FR ? `Tournage : ${d.kind} (${d.trade})` : `Shoot: ${d.kind} (${d.trade})`;
     const body = [
       FR ? "Salut Jack," : "Hi Jack,", "",
-      `${FR ? "Chantier" : "Job"}: ${d.trade}`,
-      `${FR ? "Vidéo" : "Video"}: ${d.kind}`,
-      when && `${FR ? "Sur le chantier" : "On site"}: ${when}`,
+      `${FR ? "Chantier :" : "Job:"} ${d.trade}`,
+      `${FR ? "Vidéo :" : "Video:"} ${d.kind}`,
+      when && `${FR ? "Sur le chantier :" : "On site:"} ${when}`,
       more && `\n${more}`, "",
       d.name.trim(), d.reply.trim(),
     ].filter((l, i, all) => l || (l === "" && all[i - 1] !== "")).join("\n");
-    sentText.textContent = `${FR ? "À" : "To"}: ${TO}\n${FR ? "Objet" : "Subject"}: ${subject}\n\n${body}`;
+    sentText.textContent = `${FR ? "À :" : "To:"} ${TO}\n${FR ? "Objet :" : "Subject:"} ${subject}\n\n${body}`;
 
     location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     form.hidden = true;
