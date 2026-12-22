@@ -243,6 +243,7 @@ body:not(.page-contact) .bar:not(.named) .bar-name { opacity: 0; pointer-events:
 /* ==========================================================
    WORK: big reels on full-colour blocks
    ========================================================== */
+.work { scroll-margin-top: 100px; } /* the Work link stops with the heading below the top bar */
 .work-head { padding: 0 var(--gutter) clamp(28px, 4vw, 56px); display: flex; justify-content: space-between; align-items: flex-end; gap: 20px 40px; flex-wrap: wrap; }
 .work-head h2 { font-size: clamp(60px, 9vw, 160px); }
 .work-intro { max-width: 340px; color: var(--dim); }
