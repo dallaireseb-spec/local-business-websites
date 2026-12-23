@@ -3,7 +3,7 @@
 [data-theme="light"] .stats { --bar: var(--ink); }
 .stats main { max-width: 1180px; margin: 0 auto; padding: 100px var(--gutter) 80px; }
 .stats h1, .stats .tiles dd { font-family: var(--display); font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62; text-transform: uppercase; line-height: 0.9; }
-.stats h1 { font-size: clamp(50px, 7vw, 92px); }
+.stats h1 { font-size: clamp(46px, 4.6vw, 68px); }
 .stats h2 { font-size: 19px; font-weight: 600; margin-bottom: 16px; }
 .stats [hidden] { display: none !important; }
 .stats .wait, .stats .empty { color: var(--dim); }
