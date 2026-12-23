@@ -57,9 +57,8 @@
   /* ---------- Instagram players ----------
      A faint corner mark sits over every player and lets clicks through to the video. */
   const MARK = `<span class="mark" aria-hidden="true">© @scaljng</span>`;
-  function makeFrame(code, lazy) {
+  function makeFrame(code) {
     const f = document.createElement("iframe");
-    if (lazy) f.loading = "lazy"; // set before src, or it has no effect
     f.allow = "autoplay; encrypted-media; picture-in-picture";
     f.title = FR ? "Vidéo Instagram" : "Reel on Instagram";
     f.setAttribute("scrolling", "no");
@@ -114,10 +113,30 @@
     li.querySelector(".reel-cover").addEventListener("click", () => select(i));
   });
 
-  // only the reels near the selected one are loaded, so the page stays quick
-  const loadNear = i => WORK.forEach((w, j) => {
-    if (j >= i - 1 && j <= i + 4 && !w.screenEl.querySelector("iframe")) w.screenEl.prepend(makeFrame(w.code));
-  });
+  /* Instagram's players are heavy, and loading them all at once makes every one of them slow.
+     So the selected reel goes first, on its own, and the others follow two at a time. */
+  const waiting = [];
+  let loading = 0, firstDone = false;
+  function start(screen, code) {
+    if (screen.querySelector("iframe")) return;
+    const f = makeFrame(code);
+    let done = false;
+    const next = () => { if (done) return; done = true; loading--; firstDone = true; pump(); };
+    loading++;
+    f.addEventListener("load", next);
+    setTimeout(next, 3000); // a slow one never holds up the rest
+    screen.prepend(f);
+  }
+  function pump() {
+    while (waiting.length && loading < (firstDone ? 2 : 1)) start(...waiting.shift());
+  }
+  // only the reels near the selected one are loaded
+  const loadNear = i => {
+    start(WORK[i].screenEl, WORK[i].code);
+    const near = [i + 1, i + 2, i + 3, i + 4, i - 1].filter(j => WORK[j]).map(j => [WORK[j].screenEl, WORK[j].code]);
+    waiting.unshift(...near);
+    pump();
+  };
 
   const stripLeft = i => {
     const el = WORK[i].reelEl;
@@ -290,7 +309,15 @@
 
   /* ---------- selected work ---------- */
   document.querySelectorAll(".case").forEach(c => c.style.setProperty("--c", TRADES[c.dataset.trade]));
-  document.querySelectorAll(".case-player").forEach(p => { p.innerHTML = MARK; p.prepend(makeFrame(p.dataset.code, true)); });
+  document.querySelectorAll(".case-player").forEach(p => { p.innerHTML = MARK; });
+  // these load as you scroll towards them
+  const caseIO = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    caseIO.unobserve(e.target);
+    waiting.unshift([e.target, e.target.dataset.code]);
+    pump();
+  }), { rootMargin: "500px 0px" });
+  document.querySelectorAll(".case-player").forEach(p => caseIO.observe(p));
 
   // width only: phones also "resize" each time their address bar hides, which would jolt the strip
   let lastWidth = innerWidth;
