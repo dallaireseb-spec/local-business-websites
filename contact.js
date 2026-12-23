@@ -36,6 +36,7 @@
     sentText.textContent = `${FR ? "À :" : "To:"} ${TO}\n${FR ? "Objet :" : "Subject:"} ${subject}\n\n${body}`;
 
     location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.track?.("book");
     form.hidden = true;
     sent.hidden = false;
   });

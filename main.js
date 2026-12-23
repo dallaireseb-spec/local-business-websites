@@ -89,6 +89,8 @@
     stop();
     playing = f;
     onPlay();
+    const w = WORK.find(w => w.code === f.dataset.code);
+    if (w) window.track?.("play", `${w.title} · ${w.client}`);
   };
   addEventListener("blur", () => setTimeout(checkFocus));
   setInterval(checkFocus, 300); // moving from one reel straight to another sends no event, so look
