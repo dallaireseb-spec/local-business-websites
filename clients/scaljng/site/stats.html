@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-CA" data-owner>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+  <title>Your numbers · Jack Sonkodi</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0e0e10">
+  <script src="prefs.js?v=20261222a"></script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261222a">
+  <link rel="stylesheet" href="stats.css?v=20261222a">
+</head>
+<body class="page-contact stats">
+  <header class="bar">
+    <a href="./" class="bar-name">Jack Sonkodi</a>
+    <nav class="bar-nav"><button type="button" class="quiet" id="signOut" hidden>Sign out</button></nav>
+  </header>
+
+  <main>
+    <p class="wait" id="wait" role="status">Loading…</p>
+
+    <form class="login" id="login" hidden>
+      <h1>Your numbers</h1>
+      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
+      <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="problem" id="loginError" role="alert"></p>
+      <button class="btn go" type="submit">Sign in</button>
+    </form>
+
+    <div id="dash" hidden>
+      <div class="top">
+        <h1>Your numbers</h1>
+        <div class="range" role="group" aria-label="Period">
+          <button type="button" data-days="7">7 days</button>
+          <button type="button" data-days="30">30 days</button>
+          <button type="button" data-days="90">90 days</button>
+          <button type="button" data-days="365">1 year</button>
+        </div>
+      </div>
+      <p class="problem" id="dashError" role="alert"></p>
+
+      <dl class="tiles" id="tiles"></dl>
+
+      <section>
+        <h2>Visitors per day</h2>
+        <div class="chart" id="chart"></div>
+        <details><summary>See it as a table</summary><div class="scroll"><table id="table"></table></div></details>
+      </section>
+
+      <div class="pair">
+        <section><h2>Most played videos</h2><ol class="rank" id="videos"></ol></section>
+        <section><h2>Contact clicks</h2><ol class="rank" id="actions"></ol></section>
+        <section><h2>Where they came from</h2><ol class="rank" id="sources"></ol></section>
+        <section><h2>Pages they opened</h2><ol class="rank" id="pages"></ol></section>
+      </div>
+
+      <section class="notes">
+        <p>Visits are counted without names or cookies. Someone who comes back another day counts as a new visitor. A play is counted when someone clicks into a video. Visits from a browser you've signed in on aren't counted.</p>
+        <details>
+          <summary>Change your password</summary>
+          <form id="newPass">
+            <input type="text" name="username" autocomplete="username" hidden>
+            <label class="field"><span>Current password</span><input name="current" type="password" autocomplete="current-password" required></label>
+            <label class="field"><span>New password (12 characters or more)</span><input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+            <button class="btn go" type="submit">Save password</button>
+            <p id="passMsg" role="status"></p>
+          </form>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <script src="track.js?v=20261222a"></script>
+  <script src="vendor/supabase-2.120.1.js"></script>
+  <script src="stats.js?v=20261222a"></script>
+</body>
+</html>
